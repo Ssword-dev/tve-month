@@ -16,6 +16,7 @@ import FieldLabel from "@/components/FieldLabel";
 import FieldGroup from "@/components/FieldGroup";
 import FieldDescription from "@/components/FieldDescription";
 import { Plus } from "lucide-react";
+import Pagination from "@/components/Pagination";
 
 const employeeFormSchema = z.object({
   // name fields
@@ -96,20 +97,31 @@ const employeeFormSchema = z.object({
     .max(255, { error: "Password is too long." }),
 });
 
-function AvatarUploadInput() {
+interface AvatarUploadInputProps {
+  onUpload?(file: File): Promise<void>;
+}
+
+function AvatarUploadInput({ onUpload }: AvatarUploadInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [previewURL, setPreview] = useState<string | null>(null);
-  const onChange = useCallback((evt: React.ChangeEvent<HTMLInputElement>) => {
-    const file = evt.target.files?.[0];
+  const onChange = useCallback(
+    (evt: React.ChangeEvent<HTMLInputElement>) => {
+      const file = evt.target.files?.[0];
 
-    if (!file) {
-      return; // Do nothing.
-    }
+      if (!file) {
+        return; // Do nothing.
+      }
 
-    setFile(file);
-    setPreview(URL.createObjectURL(file));
-  }, []);
+      setFile(file);
+      setPreview(URL.createObjectURL(file));
+
+      if (onUpload) {
+        onUpload(file);
+      }
+    },
+    [onUpload],
+  );
 
   return (
     <>
@@ -118,17 +130,20 @@ function AvatarUploadInput() {
           <CardContent className="p-0 h-full w-full">
             {/** Overlay trigger */}
             {previewURL && (
-              <div className="peer w-full h-full">
-                <img className="block w-full h-full" src={previewURL!} />
+              <div className="peer flex flex-col justify-center items-center w-full h-full rounded-xl">
+                <img
+                  className="block rounded-full aspect-square w-32"
+                  src={previewURL!}
+                />
               </div>
             )}
 
             <div
               onClick={() => inputRef.current!.click()}
-              className="w-full h-full hidden data-[force-visibility]:flex peer-hover:flex flex-col justify-center items-center p-2"
+              className="w-full h-full hidden data-force-visibility:flex peer-hover:flex flex-col justify-center items-center p-2 z-999"
               data-force-visibility={!previewURL}
             >
-              <div className="aspect-square w-4 rounded-[50%] flex flex-col justify-center items-center bg-muted border-border-muted">
+              <div className="aspect-square w-8 rounded-full flex flex-col justify-center items-center bg-muted border-border-muted">
                 <Plus />
               </div>
             </div>
@@ -163,40 +178,46 @@ export default function SignupPage() {
                 className="grid md:grid-cols-2 gap-8 p-6 md:p-8"
                 onSubmit={handleSubmit(signup)}
               >
-                <FieldGroup className="mt-4">
-                  <Controller
-                    control={control}
-                    name="firstName"
-                    render={({ field, fieldState }) => (
-                      <Field data-invalid={fieldState.invalid}>
-                        <FieldLabel htmlFor={field.name}>First Name</FieldLabel>
-                        <Input
-                          {...field}
-                          id={field.name}
-                          name={field.name}
-                          aria-invalid={fieldState.invalid}
-                          type="text"
-                        />
-                      </Field>
-                    )}
-                  />
-                  <Controller
-                    control={control}
-                    name="lastName"
-                    render={({ field, fieldState }) => (
-                      <Field data-invalid={fieldState.invalid}>
-                        <FieldLabel htmlFor={field.name}>First Name</FieldLabel>
-                        <Input
-                          {...field}
-                          id={field.name}
-                          name={field.name}
-                          aria-invalid={fieldState.invalid}
-                          type="text"
-                        />
-                      </Field>
-                    )}
-                  />
-                </FieldGroup>
+                <Pagination className="h-full w-full">
+                  <FieldGroup className="mt-4">
+                    <Controller
+                      control={control}
+                      name="firstName"
+                      render={({ field, fieldState }) => (
+                        <Field data-invalid={fieldState.invalid}>
+                          <FieldLabel htmlFor={field.name}>
+                            First Name
+                          </FieldLabel>
+                          <Input
+                            {...field}
+                            id={field.name}
+                            name={field.name}
+                            aria-invalid={fieldState.invalid}
+                            type="text"
+                          />
+                        </Field>
+                      )}
+                    />
+                    <Controller
+                      control={control}
+                      name="lastName"
+                      render={({ field, fieldState }) => (
+                        <Field data-invalid={fieldState.invalid}>
+                          <FieldLabel htmlFor={field.name}>
+                            First Name
+                          </FieldLabel>
+                          <Input
+                            {...field}
+                            id={field.name}
+                            name={field.name}
+                            aria-invalid={fieldState.invalid}
+                            type="text"
+                          />
+                        </Field>
+                      )}
+                    />
+                  </FieldGroup>
+                </Pagination>
                 <FieldGroup>
                   <AvatarUploadInput />
                 </FieldGroup>
